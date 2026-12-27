@@ -1,0 +1,515 @@
+{
+  "generated_at": "2026-12-22 20:00:42",
+  "eval_protocol": {
+    "test_images": 94,
+    "iou_threshold": 0.5,
+    "conf_threshold": 0.25,
+    "max_dets": 100,
+    "input_size": 416,
+    "device": "cpu",
+    "timing_note": "Detector.detect() end-to-end on CPU, single image, warmup=2, mean of 48 evenly-spaced test images with top-5% outliers trimmed (conf=0.25); YOLOv8n imgsz=320 (same as eval), SSDLite 320, HOG 64x128 multi-scale"
+  },
+  "models": [
+    {
+      "key": "yolov8n",
+      "name": "YOLOv8n",
+      "family": "One-stage anchor-free CNN (Ultralytics)",
+      "backbone": "CSPDarknet-n + PAN-FPN, decoupled head",
+      "params_M": 3.14,
+      "model_size_MB": 6.47,
+      "input_size": "416",
+      "epochs": 16,
+      "train_images": 440,
+      "train_time_sec": 543.9,
+      "inference_ms": 20.31,
+      "inference_ms_median": 19.67,
+      "inference_ms_p95": 34.32,
+      "fps": 49.24,
+      "precision": 0.6866,
+      "recall": 0.5738,
+      "f1": 0.6251,
+      "mAP50": 0.6198,
+      "mAP50_95": 0.3611,
+      "mAP_by_iou": {
+        "0.50": 0.6198,
+        "0.55": 0.5955,
+        "0.60": 0.5544,
+        "0.65": 0.5143,
+        "0.70": 0.457,
+        "0.75": 0.3861,
+        "0.80": 0.2815,
+        "0.85": 0.1537,
+        "0.90": 0.0455,
+        "0.95": 0.003
+      },
+      "per_dataset": {
+        "MOT17": {
+          "precision": 0.6101,
+          "recall": 0.3288,
+          "f1": 0.4273,
+          "mAP50": 0.4082,
+          "images": 9,
+          "n_gt": 295
+        },
+        "Penn-Fudan": {
+          "precision": 0.7703,
+          "recall": 1.0,
+          "f1": 0.8702,
+          "mAP50": 0.9927,
+          "images": 25,
+          "n_gt": 57
+        },
+        "WiderPerson": {
+          "precision": 0.6911,
+          "recall": 0.6056,
+          "f1": 0.6455,
+          "mAP50": 0.6455,
+          "images": 60,
+          "n_gt": 1511
+        }
+      },
+      "counts": {
+        "tp": 1069,
+        "fp": 488,
+        "fn": 794,
+        "n_gt": 1863
+      },
+      "eval_protocol": {
+        "test_images": 94,
+        "iou_threshold": 0.5,
+        "conf_threshold": 0.25,
+        "max_dets": 100,
+        "input_size": 416,
+        "device": "cpu",
+        "timing_note": "Detector.detect() end-to-end on CPU, single image, warmup=2, mean of 48 evenly-spaced test images with top-5% outliers trimmed (conf=0.25); YOLOv8n imgsz=320 (same as eval), SSDLite 320, HOG 64x128 multi-scale"
+      },
+      "weights": "models\\yolo_ped_v2\\weights\\best.pt",
+      "pretrained_fallback": false,
+      "curves": {
+        "epochs": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ],
+        "map50": [
+          0.2927,
+          0.4709,
+          0.4854,
+          0.5338,
+          0.5592,
+          0.5584,
+          0.5197,
+          0.5616,
+          0.5738,
+          0.5782,
+          0.5998,
+          0.6004,
+          0.6065,
+          0.605,
+          0.6055,
+          0.6075
+        ],
+        "map50_95": [
+          0.1314,
+          0.238,
+          0.25,
+          0.2746,
+          0.2851,
+          0.3031,
+          0.2818,
+          0.3059,
+          0.3185,
+          0.3165,
+          0.3312,
+          0.3357,
+          0.3397,
+          0.3409,
+          0.3418,
+          0.342
+        ],
+        "train_box_loss": [
+          1.8846,
+          1.8272,
+          1.7705,
+          1.7288,
+          1.735,
+          1.6505,
+          1.6562,
+          1.5977,
+          1.5771,
+          1.5521,
+          1.5619,
+          1.4974,
+          1.4914,
+          1.4846,
+          1.4799,
+          1.4642
+        ]
+      },
+      "extra": {
+        "predict_loop_sec": 3.3
+      },
+      "inference_ms_mean_raw": 58.24,
+      "n_images": 48
+    },
+    {
+      "key": "ssdlite",
+      "name": "SSDLite320-MobileNetV3",
+      "family": "One-stage anchor-based CNN (torchvision)",
+      "backbone": "MobileNetV3-Large + SSDLite (COCO_V1 pretrained, fine-tuned)",
+      "params_M": 3.44,
+      "model_size_MB": 14.04,
+      "input_size": "320",
+      "epochs": 10,
+      "train_images": 440,
+      "train_time_sec": 408.3,
+      "inference_ms": 50.3,
+      "inference_ms_median": 49.98,
+      "inference_ms_p95": 64.8,
+      "fps": 19.88,
+      "precision": 0.6218,
+      "recall": 0.3521,
+      "f1": 0.4496,
+      "mAP50": 0.3843,
+      "mAP50_95": 0.162,
+      "mAP_by_iou": {
+        "0.50": 0.3843,
+        "0.55": 0.3426,
+        "0.60": 0.2936,
+        "0.65": 0.2405,
+        "0.70": 0.1707,
+        "0.75": 0.1073,
+        "0.80": 0.0547,
+        "0.85": 0.0218,
+        "0.90": 0.0033,
+        "0.95": 0.0007
+      },
+      "per_dataset": {
+        "MOT17": {
+          "precision": 0.53,
+          "recall": 0.1797,
+          "f1": 0.2684,
+          "mAP50": 0.2156,
+          "images": 9,
+          "n_gt": 295
+        },
+        "Penn-Fudan": {
+          "precision": 0.7089,
+          "recall": 0.9825,
+          "f1": 0.8235,
+          "mAP50": 0.9764,
+          "images": 25,
+          "n_gt": 57
+        },
+        "WiderPerson": {
+          "precision": 0.6244,
+          "recall": 0.362,
+          "f1": 0.4583,
+          "mAP50": 0.3921,
+          "images": 60,
+          "n_gt": 1511
+        }
+      },
+      "counts": {
+        "tp": 656,
+        "fp": 399,
+        "fn": 1207,
+        "n_gt": 1863
+      },
+      "eval_protocol": {
+        "test_images": 94,
+        "iou_threshold": 0.5,
+        "conf_threshold": 0.25,
+        "max_dets": 100,
+        "input_size": 320,
+        "device": "cpu",
+        "timing_note": "Detector.detect() end-to-end on CPU, single image, warmup=2, mean of 48 evenly-spaced test images with top-5% outliers trimmed (conf=0.25); YOLOv8n imgsz=320 (same as eval), SSDLite 320, HOG 64x128 multi-scale"
+      },
+      "weights": "models/ssd_ped_v2/best.pt",
+      "pretrained_fallback": false,
+      "curves": {
+        "epochs": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "train_loss": [
+          4.3508,
+          3.564,
+          3.3601,
+          3.2576,
+          3.1537,
+          3.0888,
+          3.0481,
+          2.9921,
+          3.0067,
+          3.0136
+        ],
+        "val_loss": [
+          3.6509,
+          3.4589,
+          3.4115,
+          3.3444,
+          3.3721,
+          3.2975,
+          3.3053,
+          3.2987,
+          3.2958,
+          3.2907
+        ]
+      },
+      "extra": {
+        "backbone_note": "SSDLite320 COCO_V1 pretrained (91-class head, fine-tuned on person=1)",
+        "init": "COCO_V1 pretrained SSDLite320, fine-tuned on person=1",
+        "predict_loop_sec": 5.4
+      },
+      "inference_ms_mean_raw": 51.04,
+      "n_images": 48
+    },
+    {
+      "key": "hog_svm",
+      "name": "HOG+SVM",
+      "family": "Classical sliding-window ML baseline",
+      "backbone": "HOG (64x128, 8x8 cells, 9 bins) + linear SVM (sigmoid calibrated)",
+      "params_M": 0.0038,
+      "model_size_MB": 0.09,
+      "input_size": "64x128 window, 3 scales",
+      "epochs": "-",
+      "train_images": 440,
+      "train_time_sec": 6.8,
+      "inference_ms": 111.38,
+      "inference_ms_median": 120.67,
+      "inference_ms_p95": 165.61,
+      "fps": 8.98,
+      "precision": 0.0933,
+      "recall": 0.2448,
+      "f1": 0.1351,
+      "mAP50": 0.0731,
+      "mAP50_95": 0.0192,
+      "mAP_by_iou": {
+        "0.50": 0.0731,
+        "0.55": 0.0526,
+        "0.60": 0.0319,
+        "0.65": 0.0205,
+        "0.70": 0.0103,
+        "0.75": 0.0029,
+        "0.80": 0.0003,
+        "0.85": 0.0,
+        "0.90": 0.0,
+        "0.95": 0.0
+      },
+      "per_dataset": {
+        "MOT17": {
+          "precision": 0.1086,
+          "recall": 0.1153,
+          "f1": 0.1118,
+          "mAP50": 0.0359,
+          "images": 9,
+          "n_gt": 295
+        },
+        "Penn-Fudan": {
+          "precision": 0.014,
+          "recall": 0.3333,
+          "f1": 0.0268,
+          "mAP50": 0.0354,
+          "images": 25,
+          "n_gt": 57
+        },
+        "WiderPerson": {
+          "precision": 0.1253,
+          "recall": 0.2667,
+          "f1": 0.1705,
+          "mAP50": 0.1005,
+          "images": 60,
+          "n_gt": 1511
+        }
+      },
+      "counts": {
+        "tp": 456,
+        "fp": 4434,
+        "fn": 1407,
+        "n_gt": 1863
+      },
+      "eval_protocol": {
+        "test_images": 94,
+        "iou_threshold": 0.5,
+        "conf_threshold": 0.25,
+        "max_dets": 100,
+        "input_size": "64x128 window, scales=[0.75,1.0,1.25], stride=24, max_side=640",
+        "device": "cpu",
+        "timing_note": "Detector.detect() end-to-end on CPU, single image, warmup=2, mean of 48 evenly-spaced test images with top-5% outliers trimmed (conf=0.25); YOLOv8n imgsz=320 (same as eval), SSDLite 320, HOG 64x128 multi-scale"
+      },
+      "weights": "models/hog_svm/hog_svm.pkl",
+      "pretrained_fallback": false,
+      "curves": {},
+      "extra": {
+        "positives": 900,
+        "negatives": 3200,
+        "feature_dim": 3780,
+        "predict_loop_sec": 30.3
+      },
+      "n_images": 48,
+      "inference_ms_mean_raw": 114.58
+    }
+  ],
+  "training_curves": {
+    "yolov8n": {
+      "epochs": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "map50": [
+        0.2927,
+        0.4709,
+        0.4854,
+        0.5338,
+        0.5592,
+        0.5584,
+        0.5197,
+        0.5616,
+        0.5738,
+        0.5782,
+        0.5998,
+        0.6004,
+        0.6065,
+        0.605,
+        0.6055,
+        0.6075
+      ],
+      "map50_95": [
+        0.1314,
+        0.238,
+        0.25,
+        0.2746,
+        0.2851,
+        0.3031,
+        0.2818,
+        0.3059,
+        0.3185,
+        0.3165,
+        0.3312,
+        0.3357,
+        0.3397,
+        0.3409,
+        0.3418,
+        0.342
+      ],
+      "train_box_loss": [
+        1.8846,
+        1.8272,
+        1.7705,
+        1.7288,
+        1.735,
+        1.6505,
+        1.6562,
+        1.5977,
+        1.5771,
+        1.5521,
+        1.5619,
+        1.4974,
+        1.4914,
+        1.4846,
+        1.4799,
+        1.4642
+      ]
+    },
+    "ssdlite": {
+      "epochs": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "train_loss": [
+        4.3508,
+        3.564,
+        3.3601,
+        3.2576,
+        3.1537,
+        3.0888,
+        3.0481,
+        2.9921,
+        3.0067,
+        3.0136
+      ],
+      "val_loss": [
+        3.6509,
+        3.4589,
+        3.4115,
+        3.3444,
+        3.3721,
+        3.2975,
+        3.3053,
+        3.2987,
+        3.2958,
+        3.2907
+      ]
+    }
+  },
+  "history": [
+    {
+      "model": "YOLOv8n",
+      "event": "evaluated",
+      "precision": 0.6866,
+      "recall": 0.5738,
+      "f1": 0.6251,
+      "mAP50": 0.6198
+    },
+    {
+      "model": "SSDLite320-MobileNetV3",
+      "event": "evaluated",
+      "precision": 0.6218,
+      "recall": 0.3521,
+      "f1": 0.4496,
+      "mAP50": 0.3843
+    },
+    {
+      "model": "HOG+SVM",
+      "event": "evaluated",
+      "precision": 0.0933,
+      "recall": 0.2448,
+      "f1": 0.1351,
+      "mAP50": 0.0731
+    }
+  ]
+}

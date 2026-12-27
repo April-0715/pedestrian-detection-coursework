@@ -1,0 +1,14 @@
+{
+  "baseline": {
+    "images": 94,
+    "matched_person_boxes": 12866,
+    "torchvision_median_ms": 49.28,
+    "optimized_median_ms": 21.65
+  },
+  "lab": {
+    "images": 94,
+    "matched_person_boxes": 12770,
+    "torchvision_median_ms": 49.39,
+    "optimized_median_ms": 21.47
+  }
+}

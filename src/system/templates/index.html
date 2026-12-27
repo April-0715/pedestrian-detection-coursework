@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="智能辅助驾驶 · 行人检测智慧大屏 — 多数据集统计、多算法对比与实时行人检测">
+  <title>{{ title }} · {{ version }}</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2307111f'/%3E%3Cpath d='M16 4 27 8.4v8.5c0 6.5-4.5 12.1-11 14.7C9.5 29 5 23.4 5 16.9V8.4L16 4Z' fill='none' stroke='%232ee6d6' stroke-width='1.8'/%3E%3Ccircle cx='16' cy='13.5' r='2.6' fill='%23ffb547'/%3E%3Cpath d='M10.8 23c.8-2.8 2.7-4.2 5.2-4.2s4.4 1.4 5.2 4.2' fill='none' stroke='%232ee6d6' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  <script src="{{ url_for('static', filename='vendor/echarts.min.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+  <link rel="stylesheet" href="/static/css/board.css">
+  <script id="trainingData" type="application/json">{{ curves | default({}) | tojson }}</script>
+  <script src="/static/js/board.js" defer></script>
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-a" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-b" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- ================= 顶部标题栏 ================= -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="38" height="38" fill="none">
+            <path d="M20 3.5 33.5 8.6v10.2c0 7.9-5.4 14.6-13.5 17.7C11.9 33.4 6.5 26.7 6.5 18.8V8.6L20 3.5Z" stroke="#2ee6d6" stroke-width="1.6" fill="rgba(46,230,214,.08)"/>
+            <circle cx="20" cy="16.5" r="3.1" stroke="#ffb547" stroke-width="1.5"/>
+            <path d="M13.8 27.2c.9-3.1 3.2-4.8 6.2-4.8s5.3 1.7 6.2 4.8" stroke="#2ee6d6" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M20 8.2v2.4M20 22.4v2.2M9.4 17.4h2.4M28.2 17.4h2.4" stroke="#2ee6d6" stroke-width="1.2" stroke-linecap="round" opacity=".8"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="main-title">行人检测智慧大屏</h1>
+          <p class="sub-title">PEDESTRIAN DETECTION  /  实时总览</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="status-chip" id="pillData" title="数据统计状态">
+          <span class="dot"></span><span class="chip-text">数据加载中</span>
+        </div>
+        <div class="status-chip" id="pillModel" title="检测模型状态">
+          <span class="dot"></span><span class="chip-text">模型检测中</span>
+        </div>
+        <button type="button" id="openReview" class="review-button" aria-haspopup="dialog">训练复盘 ↗</button>
+        <a class="version-badge" style="text-decoration:none" href="/">返回实验室</a>
+        <div class="clock" aria-label="实时时钟">
+          <span class="clock-time" id="clockTime">--:--:--</span>
+          <span class="clock-date" id="clockDate">----/--/--</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ================= 顶部 KPI + 稳定性摘要 ================= -->
+    <div class="top-band">
+    <section class="kpi-row" aria-label="核心指标">
+      <div class="kpi-card kpi-c1">
+        <div class="kpi-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="12" cy="5.5" rx="7.5" ry="3"/><path d="M4.5 5.5v6c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3v-6"/><path d="M4.5 11.5v6c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3v-6"/></svg>
+        </div>
+        <div class="kpi-main">
+          <div class="kpi-label">数据集数量</div>
+          <div class="kpi-value"><span id="kpiDatasets">--</span><span class="kpi-unit">个</span></div>
+          <div class="kpi-sub" id="kpiDatasetsSub">开源行人数据集</div>
+        </div>
+        <span class="kpi-index">01</span>
+      </div>
+      <div class="kpi-card kpi-c2">
+        <div class="kpi-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4.5" width="18" height="15" rx="2"/><circle cx="8.4" cy="9.6" r="1.6"/><path d="m4 17 5.2-4.8 3.6 3.2 3-2.6L20 16.6"/></svg>
+        </div>
+        <div class="kpi-main">
+          <div class="kpi-label">标注图像总数</div>
+          <div class="kpi-value"><span id="kpiImages">--</span><span class="kpi-unit">张</span></div>
+          <div class="kpi-sub" id="kpiImagesSub">清洗后统一入库</div>
+        </div>
+        <span class="kpi-index">02</span>
+      </div>
+      <div class="kpi-card kpi-c3">
+        <div class="kpi-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="8" r="3"/><path d="M3.5 19.5c.6-3.4 2.7-5.3 5.5-5.3s4.9 1.9 5.5 5.3"/><circle cx="17" cy="9.2" r="2.3"/><path d="M15.6 14.6c2.6-.3 4.4 1.3 4.9 4.1"/></svg>
+        </div>
+        <div class="kpi-main">
+          <div class="kpi-label">行人标注总数</div>
+          <div class="kpi-value"><span id="kpiPedestrians">--</span><span class="kpi-unit">框</span></div>
+          <div class="kpi-sub" id="kpiPedestriansSub">统一 person 检测类别</div>
+        </div>
+        <span class="kpi-index">03</span>
+      </div>
+      <div class="kpi-card kpi-c4">
+        <div class="kpi-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 19.5V4.5"/><path d="M4 19.5h16"/><path d="m7 15 4-4.4 3 2.8 4.6-5.6"/><path d="M15.6 7.8h3v3"/></svg>
+        </div>
+        <div class="kpi-main">
+          <div class="kpi-label">平均每图行人数</div>
+          <div class="kpi-value"><span id="kpiAvg">--</span><span class="kpi-unit">人 / 图</span></div>
+          <div class="kpi-sub" id="kpiAvgSub">标注框总数 / 图像总数</div>
+        </div>
+        <span class="kpi-index">04</span>
+      </div>
+      <div class="kpi-card kpi-c5">
+        <div class="kpi-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/><path d="M9.5 3.5v3M14.5 3.5v3M9.5 17.5v3M14.5 17.5v3M3.5 9.5h3M3.5 14.5h3M17.5 9.5h3M17.5 14.5h3"/></svg>
+        </div>
+        <div class="kpi-main">
+          <div class="kpi-label">在线模型数</div>
+          <div class="kpi-value"><span id="kpiModels">--</span><span class="kpi-unit">个</span></div>
+          <div class="kpi-sub" id="kpiModelsSub">YOLOv8n · SSDLite · HOG+SVM</div>
+        </div>
+        <span class="kpi-index">05</span>
+      </div>
+    </section>
+
+    <!-- 稳定性摘要（stability.json 未生成时整条隐藏，不占用布局高度） -->
+    <section class="stability-strip" id="stabilityStrip" aria-label="稳定性摘要" hidden>
+      <div class="ss-lead">
+        <span class="ss-pulse" aria-hidden="true"></span>
+        <span class="ss-title">稳定性摘要</span>
+        <span class="ss-en">STABILITY</span>
+      </div>
+      <div class="ss-items" id="stabilityItems"></div>
+    </section>
+    </div>
+
+    <!-- ================= 主体三列 ================= -->
+    <main class="main-grid">
+      <!-- ---------------- 左列 ---------------- -->
+      <section class="col col-left" aria-label="数据集统计">
+        <article class="card">
+          <header class="card-head">
+            <div class="card-title">
+              <span class="title-bar"></span>
+              <h2>多数据集横向对比</h2>
+              <span class="en">DATASET COMPARISON</span>
+            </div>
+            <span class="card-tag" id="tagDatasets">--</span>
+          </header>
+          <div class="card-body chart-box">
+            <div id="chartDataset" class="chart"></div>
+            <div class="empty-state" id="emptyDataset"><span class="empty-glyph">◌</span><span>等待数据</span></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <header class="card-head">
+            <div class="card-title">
+              <span class="title-bar"></span>
+              <h2>行人类型分布</h2>
+              <span class="en">PEDESTRIAN TYPES</span>
+            </div>
+            <span class="card-tag" id="tagTypes">WiderPerson 全量</span>
+          </header>
+          <div class="card-body chart-box chart-box-split">
+            <div id="chartTypes" class="chart"></div>
+            <div id="typeLegend" class="type-legend" aria-label="行人类型图例"></div>
+            <div class="empty-state" id="emptyTypes"><span class="empty-glyph">◌</span><span>等待数据</span></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <header class="card-head">
+            <div class="card-title">
+              <span class="title-bar"></span>
+              <h2>行人尺度分布</h2>
+              <span class="en">SCALE DISTRIBUTION</span>
+            </div>
+            <span class="card-tag" title="标注框高度 / 图像高度：小 &lt;10%，中 10%–30%，大 &gt;30%">小 / 中 / 大</span>
+          </header>
+          <div class="card-body chart-box">
+            <div id="chartScale" class="chart"></div>
+            <div class="empty-state" id="emptyScale"><span class="empty-glyph">◌</span><span>等待数据</span></div>
+          </div>
+        </article>
+      </section>
+
+      <!-- ---------------- 中列 ---------------- -->
+      <section class="col col-center" aria-label="实时检测">
+        <article class="card card-live">
+          <header class="card-head live-head">
+            <div class="card-title">
+              <span class="title-bar"></span>
+              <h2>实时检测</h2>
+              <span class="en">原始权重</span>
+              <span class="live-badge" id="liveBadge"><i></i><span>STANDBY</span></span>
+              <span class="device-badge" id="deviceBadge" title="实时推理设备" hidden></span>
+            </div>
+            <div class="live-metrics" aria-label="实时指标">
+              <div class="mini-metric">
+                <span class="mm-label">FPS</span>
+                <span class="mm-val" id="mFps">--</span>
+              </div>
+              <div class="mini-metric">
+                <span class="mm-label">帧内人数</span>
+                <span class="mm-val" id="mCount">--</span>
+              </div>
+              <div class="mini-metric">
+                <span class="mm-label">推理耗时</span>
+                <span class="mm-val"><span id="mMs">--</span><small>ms</small></span>
+              </div>
+            </div>
+          </header>
+
+          <div class="live-controls">
+            <label class="ctrl">
+              <span class="ctrl-label">检测模型</span>
+              <select id="modelSelect" title="选择检测模型"></select>
+            </label>
+            <label class="ctrl">
+              <span class="ctrl-label">视频源</span>
+              <select id="sourceSelect" title="选择输入源">
+                <option value="video">示例视频</option>
+                <option value="upload">本地上传图片</option>
+                <option value="camera">摄像头</option>
+              </select>
+            </label>
+            <label class="ctrl" id="videoCtrl">
+              <span class="ctrl-label">示例视频</span>
+              <select id="videoSelect" title="选择示例视频"></select>
+            </label>
+            <div class="ctrl ctrl-upload" id="uploadCtrl" hidden>
+              <span class="ctrl-label">本地图片</span>
+              <input type="file" id="fileInput" accept="image/*" hidden>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnPick">选择图片</button>
+            </div>
+            <div class="ctrl-actions">
+              <button type="button" class="btn btn-primary" id="btnStart">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6L19 12 8 5.2Z"/></svg>
+                <span>开始检测</span>
+              </button>
+              <button type="button" class="btn btn-danger" id="btnStop" disabled>
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>
+                <span>停止</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="conf-bar" id="confBar">
+            <label class="conf-label" for="confRange">置信度阈值<span class="conf-en">CONF</span></label>
+            <input type="range" id="confRange" class="conf-range" min="0.05" max="0.95" step="0.05" value="0.25"
+                   aria-label="置信度阈值（0.05 至 0.95，步长 0.05）" title="置信度阈值 0.05–0.95，步长 0.05；开始检测 / 上传检测均使用当前值">
+            <span class="conf-val" id="confVal">0.25</span>
+            <span class="conf-hint" id="confHint">视频实时生效 · 单图需重测</span>
+          </div>
+
+          <div class="live-stage-wrap">
+            <div class="live-stage" id="liveStage">
+              <img id="liveImg" class="stage-img" alt="实时行人检测画面" hidden>
+              <img id="resultImg" class="stage-img" alt="单图检测结果" hidden>
+
+              <div class="stage-idle" id="stageIdle">
+                <span class="still-label">MOT17 · 静态样本</span>
+                <p class="idle-title">等待开始检测</p>
+                <p class="idle-sub" id="idleSub">选择模型与视频源后点击「开始检测」，或切换到「检测样本图库」点击样本快速体验</p>
+              </div>
+
+              <div class="stage-busy" id="stageBusy" hidden>
+                <span class="spinner" aria-hidden="true"></span>
+                <span id="busyText">正在检测图片…</span>
+              </div>
+
+              <div class="stage-hud stage-hud-tl"><span class="hud-dot"></span><span id="hudMode">STANDBY</span></div>
+              <div class="stage-hud stage-hud-br" id="resultMeta" hidden></div>
+              <div class="stage-result-actions" id="resultActions" hidden>
+                <button type="button" class="btn btn-ghost btn-xs" id="btnExportCsv" disabled title="导出当前检测框为 CSV">
+                  <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v11"/><path d="m7.5 10 4.5 4.5L16.5 10"/><path d="M4.5 19.5h15"/></svg>
+                  <span>导出检测结果 CSV</span>
+                </button>
+              </div>
+              <div class="stage-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            </div>
+
+            <div class="trend-wrap">
+              <div class="trend-head">
+                <span class="trend-title">帧内人数趋势</span>
+                <span class="trend-note" id="trendNote">每 1s 采样 · /api/live/status</span>
+              </div>
+              <div class="trend-chart-wrap">
+                <div id="chartTrend" class="trend-chart"></div>
+                <div class="trend-empty" id="trendEmpty">等待开始检测</div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card card-bottom-tabs">
+          <header class="card-head bottom-head">
+            <div class="card-title">
+              <span class="title-bar"></span>
+              <div class="card-tabs" id="bottomTabs" role="tablist" aria-label="流量监测与样本图库">
+                <button type="button" class="card-tab active" id="tabFlow" data-bottom-tab="flow" role="tab" aria-selected="true" title="行人流量监测（MOT17-02）">
+                  <span class="tab-cn">行人流量监测</span><span class="tab-en">FLOW</span>
+                </button>
+                <button type="button" class="card-tab" id="tabGallery" data-bottom-tab="gallery" role="tab" aria-selected="false" title="检测样本图库">
+                  <span class="tab-cn">检测样本图库</span><span class="tab-en">GALLERY</span>
+                </button>
+              </div>
+            </div>
+            <span class="card-tag" id="tagBottom">--</span>
+          </header>
+          <div class="card-body bottom-body">
+            <div class="tab-panel flow-panel" id="panelFlow" role="tabpanel" aria-labelledby="tabFlow">
+              <div class="flow-kpis" id="flowKpis">
+                <div class="fk-card fk-cyan" id="fkCardUnique" title="独立行人数量（全序列去重轨迹数）">
+                  <div class="fk-label">独立行人数</div>
+                  <div class="fk-value"><span id="fkUnique">--</span><small>人</small></div>
+                </div>
+                <div class="fk-card fk-amber" id="fkCardAvg" title="平均每帧行人数">
+                  <div class="fk-label">平均人数 / 帧</div>
+                  <div class="fk-value"><span id="fkAvg">--</span><small>人</small></div>
+                </div>
+                <div class="fk-card fk-cyan" id="fkCardPeak" title="单帧峰值人数及出现时间">
+                  <div class="fk-label">峰值人数</div>
+                  <div class="fk-value"><span id="fkPeak">--</span><small>人</small></div>
+                </div>
+                <div class="fk-card fk-amber" id="fkCardSpeed" title="平均行人速度（像素 / 秒）">
+                  <div class="fk-label">平均速度</div>
+                  <div class="fk-value"><span id="fkSpeed">--</span><small>px/s</small></div>
+                </div>
+                <div class="fk-card fk-cyan" id="fkCardEvents" title="进入 / 离开画面事件数">
+                  <div class="fk-label">进入 / 离开</div>
+                  <div class="fk-value"><span id="fkEvents">--</span><small>次</small></div>
+                </div>
+              </div>
+              <div class="flow-chart-wrap">
+                <div id="chartFlow" class="flow-chart"></div>
+                <div class="empty-state" id="emptyFlow"><span class="empty-glyph">◌</span><span>等待流量数据</span></div>
+              </div>
+            </div>
+            <div class="tab-panel gallery-panel" id="panelGallery" role="tabpanel" aria-labelledby="tabGallery" hidden>
+              <div class="sample-grid" id="sampleGrid"></div>
+              <div class="empty-state" id="emptySamples"><span class="empty-glyph">◌</span><span>等待样本图片</span></div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- ---------------- 右列 ---------------- -->
+      <section class="col col-right" aria-label="模型对比">
+        <article class="card">
+          <header class="card-head">
+            <div class="card-title">
+              <span class="title-bar"></span>
+              <h2>原始模型表现</h2>
+              <span class="en">MODEL BENCHMARK</span>
+            </div>
+            <span class="card-tag" id="tagModels">--</span>
+          </header>
+          <div class="card-body table-body">
+            <div class="table-wrap">
+              <table class="perf-table" id="perfTable">
+                <thead>
+                  <tr>
+                    <th class="th-model" title="模型（含架构类型）">模型 / 类型</th>
+                    <th title="参数量（百万，M）">参数/M</th>
+                    <th title="训练耗时（秒，s）">训练/s</th>
+                    <th title="单张推理耗时（毫秒，ms）">推理/ms</th>
+                    <th title="Precision 精确率（3 位小数）">P</th>
+                    <th title="Recall 召回率（3 位小数）">R</th>
+                    <th title="F1-score（3 位小数）">F1</th>
+                    <th title="mAP@0.5（3 位小数）">mAP@.5</th>
+                    <th title="mAP@0.5:0.95（3 位小数）">mAP@.5:.95</th>
+                  </tr>
+                </thead>
+                <tbody id="modelTbody">
+                  <tr><td colspan="9" class="table-empty">等待评测数据</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-foot">
+              <span class="tf-dot"></span>
+              <span>★ 各项最优值</span>
+              <span class="tf-sep">·</span>
+              <span id="tableFootNote">参数 M / 训练 s / 推理 ms · 单张端到端评测</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <header class="card-head metrics-head">
+            <div class="card-title">
+              <span class="title-bar"></span>
+              <h2>原始模型指标</h2>
+              <span class="en">METRICS COMPARISON</span>
+            </div>
+            <div class="seg-tabs" id="metricsTabs" role="tablist" aria-label="指标视图切换">
+              <button type="button" class="seg-tab active" data-metrics-tab="metrics" role="tab" aria-selected="true" title="Precision / Recall / F1 / mAP@0.5 / mAP@0.5:0.95">五项指标</button>
+              <button type="button" class="seg-tab" data-metrics-tab="dataset" role="tab" aria-selected="false" title="按 Penn-Fudan / MOT17 / WiderPerson 分数据集 F1 对比">分数据集 F1</button>
+              <button type="button" class="seg-tab" data-metrics-tab="external" role="tab" aria-selected="false" title="外部未见样本评估（WiderPerson-external 600 图）F1 / mAP@0.5">外部样本</button>
+            </div>
+          </header>
+          <div class="card-body chart-box metrics-chart-box" id="metricsChartBox">
+            <div class="chart-note" id="metricsNote" hidden><span class="note-dot"></span><span id="metricsNoteText"></span></div>
+            <div id="chartMetrics" class="chart"></div>
+            <div class="empty-state" id="emptyMetrics"><span class="empty-glyph">◌</span><span>等待数据</span></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <header class="card-head">
+            <div class="card-title">
+              <span class="title-bar"></span>
+              <h2>场景密度分布</h2>
+              <span class="en">SCENE DENSITY</span>
+            </div>
+            <span class="card-tag" title="每图行人数：单=1，少=2–4，拥挤≥5">单 / 少 / 拥挤</span>
+          </header>
+          <div class="card-body chart-box">
+            <div id="chartDensity" class="chart"></div>
+            <div class="empty-state" id="emptyDensity"><span class="empty-glyph">◌</span><span>等待数据</span></div>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <!-- ================= 底部状态栏 ================= -->
+    <footer class="statusbar">
+      <div class="sb-left">
+        <span class="sb-dot"></span>
+        <span class="sb-item">数据来源：<span id="sbSources">Penn-Fudan · MOT17 · WiderPerson</span></span>
+        <span class="sb-sep">|</span>
+        <span class="sb-item sb-files" id="sbFiles">summary.json · comparison.json</span>
+      </div>
+      <div class="sb-mid" id="sbProtocol">评测协议：IoU=0.50 · conf=0.25 · 测试集 0 张</div>
+      <div class="sb-right">
+        <span class="sb-item" id="sbUpdated">更新时间：--</span>
+        <span class="sb-sep">|</span>
+        <span class="sb-item">{{ version }}</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- 轻量提示 -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- 图片放大查看 -->
+  <div class="lightbox" id="lightbox" hidden>
+    <button type="button" class="lightbox-close" id="lightboxClose" aria-label="关闭">×</button>
+    <figure class="lightbox-figure">
+      <img id="lightboxImg" alt="检测结果放大图">
+      <figcaption id="lightboxCaption"></figcaption>
+    </figure>
+  </div>
+  {% include "review.html" %}
+</body>
+</html>

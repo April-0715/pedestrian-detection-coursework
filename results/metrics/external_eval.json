@@ -1,0 +1,89 @@
+{
+  "generated_at": "2026-12-22 20:44:15",
+  "external": {
+    "dataset": "WiderPerson-external (600 unseen images)",
+    "images": 600,
+    "gt_boxes": 16767,
+    "split_note": "rows not sampled into the main 629-image corpus (seed=42); never seen in training/val/test"
+  },
+  "eval_protocol": {
+    "iou_threshold": 0.5,
+    "conf_threshold": 0.25,
+    "max_dets": 100,
+    "device": "auto (cuda if available)"
+  },
+  "models": {
+    "yolov8n": {
+      "name": "YOLOv8n",
+      "precision": 0.6998,
+      "recall": 0.5308,
+      "f1": 0.6037,
+      "mAP50": 0.584,
+      "mAP50_95": 0.3306,
+      "tp": 8900,
+      "fp": 3818,
+      "fn": 7867,
+      "images": 600,
+      "n_gt": 16767,
+      "device": "cpu",
+      "eval_elapsed_sec": 19.1
+    },
+    "ssdlite": {
+      "name": "SSDLite320",
+      "precision": 0.6068,
+      "recall": 0.3169,
+      "f1": 0.4164,
+      "mAP50": 0.349,
+      "mAP50_95": 0.1398,
+      "tp": 5314,
+      "fp": 3444,
+      "fn": 11453,
+      "images": 600,
+      "n_gt": 16767,
+      "device": "cpu",
+      "eval_elapsed_sec": 35.1
+    },
+    "hog_svm": {
+      "name": "HOG+SVM",
+      "precision": 0.1253,
+      "recall": 0.2561,
+      "f1": 0.1683,
+      "mAP50": 0.0858,
+      "mAP50_95": 0.0217,
+      "tp": 4294,
+      "fp": 29976,
+      "fn": 12473,
+      "images": 600,
+      "n_gt": 16767,
+      "device": "cpu",
+      "eval_elapsed_sec": 86.3
+    }
+  },
+  "widerperson_test": {
+    "yolov8n": {
+      "precision": 0.6911,
+      "recall": 0.6056,
+      "f1": 0.6455,
+      "mAP50": 0.6455,
+      "images": 60,
+      "n_gt": 1511
+    },
+    "ssdlite": {
+      "precision": 0.6244,
+      "recall": 0.362,
+      "f1": 0.4583,
+      "mAP50": 0.3921,
+      "images": 60,
+      "n_gt": 1511
+    },
+    "hog_svm": {
+      "precision": 0.1253,
+      "recall": 0.2667,
+      "f1": 0.1705,
+      "mAP50": 0.1005,
+      "images": 60,
+      "n_gt": 1511
+    }
+  },
+  "note": "External metrics measure generalization to unseen WiderPerson images; compare with widerperson_test (60 images, in-distribution)."
+}

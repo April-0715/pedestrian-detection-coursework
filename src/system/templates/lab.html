@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>行人检测实验室</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/css/lab.css">
+<script src="/static/vendor/echarts.min.js" defer></script>
+<script type="module" src="/static/js/lab.js"></script>
+</head>
+<body>
+<header><div class="wrap top">
+<a class="brand" href="/"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 7H9Q7 7 7 9V13M27 7H31Q33 7 33 9V13M7 27V31Q7 33 9 33H13M33 27V31Q33 33 31 33H27"/><circle cx="22" cy="11" r="2.4" fill="currentColor" stroke="none"/><path d="m13 21 2-4 5-2 4 5 4 1m-8-6-2 8-5 6m5-6 5 2 2 5"/></svg>行人检测实验室</a>
+<nav><a href="#compare" data-icon="grid">同图对比</a><a href="#live" data-icon="video">实时检测</a><a href="#report" data-icon="chart">评测分析</a></nav>
+<div class="topend"><a class="button switch-classic" href="/classic" data-icon="grid" title="切换到经典智慧大屏：数据统计、流量与稳定性">切换大屏</a><span id="device">连接中</span><button id="help" class="plain" data-icon="help">实验指南</button></div>
+</div></header>
+<main class="wrap">
+<section id="compare">
+<div class="heading"><div><h1>三模型同图对比</h1><p id="source">正在加载测试集…</p></div>
+<div class="actions">
+<select id="version" aria-label="对比模型版本" hidden><option value="baseline">原始模型</option><option value="lab">实验模型</option></select>
+<button data-icon="download" id="export">导出结果</button>
+<button data-icon="upload" class="primary" id="upload">上传图片</button>
+<input type="file" hidden id="file" accept="image/jpeg,image/png,image/webp,image/bmp">
+</div></div>
+<div class="panel controls">
+<label>置信度 <input type="range" id="conf" min="5" max="95" step="5" value="55"><output for="conf"></output></label>
+<label id="iouGroup">匹配 IoU <input type="range" id="iou" min="5" max="95" step="5" value="50"><output for="iou"></output></label>
+<button class="plain" id="reset" data-icon="reset">重置</button>
+<div id="layers"></div>
+</div>
+<div class="models" id="models"></div>
+<div class="panel samples">
+<div class="line"><h2 data-icon="images">测试样本</h2><select id="dataset" aria-label="按数据集筛选"><option value="">全部数据集</option></select>
+<button id="browse" class="plain" data-icon="grid" title="查找样本或按错误数排序" aria-label="查找样本"></button>
+<div class="spacer"></div>
+<span id="page"></span><button id="prev" data-icon="left" aria-label="上一组"></button><button id="next" data-icon="right" aria-label="下一组"></button></div>
+<div id="rail"></div>
+</div>
+<div class="panel experiment">
+<div class="line"><h2 data-icon="chart">置信度实验</h2><select id="scopeSelect" aria-label="实验范围"><option value="image">当前图片</option><option value="all">全部测试集</option></select><select id="measure" aria-label="曲线指标"><option value="f1">F1</option><option value="p">精确率</option><option value="r">召回率</option></select><span id="scope"></span><div class="spacer"></div><button id="save" data-icon="plus">记录参数</button></div>
+<div class="split"><div><div id="curve"></div><div id="experimentScores"></div></div><div><div class="mirror">
+<label>置信度<input type="range" id="expConf" min="5" max="95" step="5" value="55"><output for="expConf"></output></label>
+<label>匹配 IoU<input type="range" id="expIou" min="5" max="95" step="5" value="50"><output for="expIou"></output></label>
+</div><h3>实验记录</h3><p id="note"></p><div id="history"></div></div></div>
+</div>
+</section>
+
+<section id="live" hidden>
+<div class="heading"><div><h1>实时行人检测</h1><p>视频流检测与人数变化</p></div>
+<button id="expandVideo" data-icon="expand">放大画面</button></div>
+<div class="livegrid">
+<div class="video" id="stage"><img id="liveImg" alt="实时检测画面" hidden><div id="poster"><button id="play" data-icon="play" aria-label="播放"></button><strong id="status">示例视频</strong></div></div>
+<div class="panel settings">
+<h2 data-icon="adjust">检测设置</h2>
+<label>视频来源<select id="sourceSelect"><option value="video">示例视频</option><option value="clip">本地视频</option><option value="camera">本机摄像头</option></select></label>
+<div id="clipBox" hidden><input type="file" id="clip" accept=".mp4,.webm,.avi,.mov"><p>上限 128 MB · 本机临时保存，结束后删除</p></div>
+<label id="versionLabel" hidden>模型版本<select id="liveVersion"><option value="baseline">原始模型</option><option value="lab">实验模型</option></select></label>
+<label>检测模型<select id="modelSelect"><option value="yolov8n">YOLOv8n</option><option value="ssdlite">SSDLite</option><option value="hog_svm">HOG + SVM</option></select></label>
+<label>置信度<input type="range" id="confRange" min="5" max="95" step="5" value="25"><output for="confRange"></output></label>
+<p id="confHint">播放中可调节阈值</p>
+<label><input type="checkbox" id="track" checked>跟踪与越线计数</label>
+<label id="lineLabel">计数线位置<input type="range" id="line" min="10" max="90" value="50" step="5"><output for="line"></output></label>
+<button class="primary" id="btnStart" data-icon="play">开始检测</button><button id="btnStop" data-icon="stop" hidden>停止检测</button>
+</div></div>
+<div class="panel crossings" id="crossings"><b id="passNumber">本轮越线</b><span>← 向左 <strong id="toLeft">0</strong></span><span>向右 → <strong id="toRight">0</strong></span><p>按框中心越线事件计数，示例循环时清零。遮挡或跟踪中断会影响计数。</p></div>
+<div class="panel liveinfo"><div id="liveStats"></div><div id="trend"></div></div>
+</section>
+
+<section id="report" hidden>
+<div class="heading"><div><h1>评测分析</h1><p id="protocol">固定测试集 · 离线评测结果</p></div><a class="button primary" href="/classic" data-icon="grid">切换大屏</a></div>
+<div class="panel report"><h2>原始模型表现</h2><div id="scores"></div></div>
+<div class="models" id="plots"></div>
+<div class="panel report" id="validation" hidden><h2>GPU 训练实验</h2><p>同一测试集与 600 张外部图片，推理耗时为本机同设备预热后 94 图中位数。</p><div id="variants"></div><div id="findings"></div><div id="controlReport"></div></div>
+<div class="panel report"><h2>数据集与误差分析</h2><p>按预处理后的标注类别统计。横线表示未单独标注该类别。</p><div id="types"></div><div id="figures"></div></div>
+</section>
+<footer><span>行人检测实验室 {{ version }} &nbsp; / &nbsp; 大数据应用综合实训</span><a href="/classic">经典大屏 ↗</a></footer>
+</main>
+<dialog id="detail"><div class="line"><h2 id="detailTitle"></h2><div class="spacer"></div><button id="close" aria-label="关闭" data-icon="close"></button></div><div id="content"></div></dialog>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>

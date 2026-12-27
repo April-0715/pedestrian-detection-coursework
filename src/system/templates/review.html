@@ -1,0 +1,28 @@
+<dialog id="review" aria-labelledby="reviewTitle">
+  <header class="review-head">
+    <div><small>YOLOv8n　/　存档实验</small><h2 id="reviewTitle">训练复盘</h2></div>
+    <div class="versions" aria-label="评测版本" role="group">
+      <button data-run="baseline" aria-pressed="false">原始版 · 416</button>
+      <button data-run="lab" aria-pressed="true">实验版 · 640</button>
+    </div>
+    <button id="closeReview" aria-label="关闭训练复盘">×</button>
+  </header>
+  <p id="protocol" role="status">正在读取评测记录…</p>
+  <div id="scoreRow"></div>
+  <div class="review-grid">
+    <section class="case">
+      <div class="review-row"><h3>逐图检查</h3><select id="caseId" aria-label="测试图片"></select></div>
+      <div id="caseView"><canvas id="caseCanvas" aria-label="行人检测与标注的匹配图"></canvas><span id="caseStatus" role="status"></span></div>
+      <div id="layers" class="review-row">
+        <button data-layer="tp" aria-pressed="true">命中</button>
+        <button data-layer="fp" aria-pressed="true">误检</button>
+        <button data-layer="fn" aria-pressed="true">漏检</button>
+      </div>
+    </section>
+    <section><div class="review-row"><h3>哪些人容易漏检？</h3><small>分组召回率</small></div><div id="recalls"></div></section>
+    <section><div class="review-row"><h3>实验版训练曲线</h3><select id="curveKey" aria-label="训练曲线指标"><option value="map50_95">验证 mAP50–95</option><option value="map50">验证 mAP50</option><option value="train_box_loss">训练框损失</option></select></div>
+      <div id="curvePlot"></div></section>
+    <section><div class="review-row"><h3>分辨率与权重</h3><small>同一设备复测</small></div>
+      <div id="controlsTable"></div><p id="controlNote"></p></section>
+  </div>
+</dialog>

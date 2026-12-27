@@ -1,0 +1,10 @@
+{
+  "model": "HOG + Linear SVM",
+  "framework": "OpenCV HOGDescriptor + scikit-learn",
+  "train_images": 440,
+  "positives": 900,
+  "negatives": 3200,
+  "feature_dim": 3780,
+  "train_time_sec": 6.8,
+  "weights": "models/hog_svm/hog_svm.pkl"
+}

@@ -1,0 +1,134 @@
+{
+  "key": "ssdlite",
+  "name": "SSDLite320-MobileNetV3",
+  "family": "One-stage anchor-based CNN (torchvision)",
+  "backbone": "MobileNetV3-Large + SSDLite (COCO_V1 pretrained, fine-tuned)",
+  "params_M": 3.44,
+  "model_size_MB": 14.05,
+  "input_size": "320",
+  "epochs": 15,
+  "train_images": 440,
+  "train_time_sec": 113.4,
+  "inference_ms": 52.95,
+  "inference_ms_median": 52.01,
+  "inference_ms_p95": 66.17,
+  "fps": 18.89,
+  "precision": 0.5676,
+  "recall": 0.3967,
+  "f1": 0.467,
+  "mAP50": 0.4096,
+  "mAP50_95": 0.1794,
+  "mAP_by_iou": {
+    "0.50": 0.4096,
+    "0.55": 0.3689,
+    "0.60": 0.3196,
+    "0.65": 0.2664,
+    "0.70": 0.2002,
+    "0.75": 0.1267,
+    "0.80": 0.0716,
+    "0.85": 0.0272,
+    "0.90": 0.0036,
+    "0.95": 0.0001
+  },
+  "per_dataset": {
+    "MOT17": {
+      "precision": 0.518,
+      "recall": 0.2441,
+      "f1": 0.3318,
+      "mAP50": 0.2646,
+      "images": 9,
+      "n_gt": 295
+    },
+    "Penn-Fudan": {
+      "precision": 0.6747,
+      "recall": 0.9825,
+      "f1": 0.8,
+      "mAP50": 0.973,
+      "images": 25,
+      "n_gt": 57
+    },
+    "WiderPerson": {
+      "precision": 0.5657,
+      "recall": 0.4044,
+      "f1": 0.4716,
+      "mAP50": 0.4144,
+      "images": 60,
+      "n_gt": 1511
+    }
+  },
+  "counts": {
+    "tp": 739,
+    "fp": 563,
+    "fn": 1124,
+    "n_gt": 1863
+  },
+  "eval_protocol": {
+    "test_images": 94,
+    "iou_threshold": 0.5,
+    "conf_threshold": 0.25,
+    "max_dets": 100,
+    "input_size": 320,
+    "device": "cuda",
+    "timing_note": "single-image end-to-end forward on cuda; warmup=2"
+  },
+  "weights": "models/lab_ssd15/best.pt",
+  "pretrained_fallback": false,
+  "curves": {
+    "epochs": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "train_loss": [
+      4.1366,
+      3.4567,
+      3.273,
+      3.1567,
+      3.019,
+      2.9444,
+      2.885,
+      2.7927,
+      2.7709,
+      2.707,
+      2.6893,
+      2.6714,
+      2.6492,
+      2.6368,
+      2.6286
+    ],
+    "val_loss": [
+      3.2161,
+      3.0545,
+      2.9884,
+      2.9835,
+      2.9172,
+      2.9618,
+      2.9275,
+      2.9852,
+      2.9057,
+      2.9308,
+      2.9066,
+      2.9261,
+      2.9101,
+      2.9153,
+      2.9163
+    ]
+  },
+  "extra": {
+    "backbone_note": "SSDLite320 COCO_V1 pretrained (91-class head, fine-tuned on person=1)",
+    "init": "COCO_V1 pretrained SSDLite320, fine-tuned on person=1",
+    "predict_loop_sec": 5.7
+  }
+}

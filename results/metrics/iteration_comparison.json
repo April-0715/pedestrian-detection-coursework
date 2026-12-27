@@ -1,0 +1,112 @@
+{
+  "generated_at": "2026-12-22 20:01:16",
+  "note": "v1.0 = initial 1-hour baseline; v1.2 = model-optimization iteration (longer training / higher resolution; HOG hard-negative-mining experiment archived as a negative result); metrics measured on the same 94-image test split with conf=0.25, IoU=0.5",
+  "generations": [
+    {
+      "version": "v1.0",
+      "model_key": "yolov8n",
+      "model_name": "YOLOv8n",
+      "config": "8 epoch / imgsz 320 / AdamW lr0=0.001",
+      "train_time_sec": 197.4,
+      "inference_ms": 23.77,
+      "fps": 42.06,
+      "precision": 0.7177,
+      "recall": 0.4831,
+      "f1": 0.5775,
+      "mAP50": 0.5516,
+      "mAP50_95": 0.2989
+    },
+    {
+      "version": "v1.2",
+      "model_key": "yolov8n",
+      "model_name": "YOLOv8n",
+      "config": "16 epoch / imgsz 416 / AdamW lr0=0.001",
+      "train_time_sec": 543.9,
+      "inference_ms": 20.31,
+      "fps": 49.24,
+      "precision": 0.6866,
+      "recall": 0.5738,
+      "f1": 0.6251,
+      "mAP50": 0.6198,
+      "mAP50_95": 0.3611
+    },
+    {
+      "version": "v1.0",
+      "model_key": "ssdlite",
+      "model_name": "SSDLite320",
+      "config": "4 epoch / 400 imgs / COCO_V1 pretrained / SGD lr=0.0015",
+      "train_time_sec": 145.5,
+      "inference_ms": 67.25,
+      "fps": 14.87,
+      "precision": 0.6152,
+      "recall": 0.351,
+      "f1": 0.447,
+      "mAP50": 0.3811,
+      "mAP50_95": 0.1526
+    },
+    {
+      "version": "v1.2",
+      "model_key": "ssdlite",
+      "model_name": "SSDLite320",
+      "config": "10 epoch / 440 imgs / COCO_V1 pretrained / SGD lr=0.0015",
+      "train_time_sec": 408.3,
+      "inference_ms": 50.3,
+      "fps": 19.88,
+      "precision": 0.6218,
+      "recall": 0.3521,
+      "f1": 0.4496,
+      "mAP50": 0.3843,
+      "mAP50_95": 0.162
+    },
+    {
+      "version": "v1.0",
+      "model_key": "hog_svm",
+      "model_name": "HOG+SVM",
+      "config": "900 pos / 3200 neg / random negatives",
+      "train_time_sec": 6.8,
+      "inference_ms": 129.37,
+      "fps": 7.73,
+      "precision": 0.0933,
+      "recall": 0.2448,
+      "f1": 0.1351,
+      "mAP50": 0.0731,
+      "mAP50_95": 0.0192
+    }
+  ],
+  "improvements": {
+    "yolov8n": {
+      "model_name": "YOLOv8n",
+      "mAP50_abs": 0.0682,
+      "mAP50_rel_pct": 12.4,
+      "f1_abs": 0.0476,
+      "precision_abs": -0.0311,
+      "recall_abs": 0.0907,
+      "mAP50_95_abs": 0.0622,
+      "train_time_ratio": 2.76,
+      "inference_ms_delta": -3.46
+    },
+    "ssdlite": {
+      "model_name": "SSDLite320",
+      "mAP50_abs": 0.0032,
+      "mAP50_rel_pct": 0.8,
+      "f1_abs": 0.0026,
+      "precision_abs": 0.0066,
+      "recall_abs": 0.0011,
+      "mAP50_95_abs": 0.0094,
+      "train_time_ratio": 2.81,
+      "inference_ms_delta": -16.95
+    }
+  },
+  "negative_experiments": [
+    {
+      "model_key": "hog_svm",
+      "experiment": "hard-negative mining (1600 jittered positives / 3600 random negatives + 1500 mined hard negatives from 80 training images)",
+      "baseline_f1": 0.1351,
+      "experiment_f1": 0.1084,
+      "baseline_mAP50": 0.0731,
+      "experiment_mAP50": 0.0675,
+      "adopted": false,
+      "conclusion": "Slightly worse under the fixed conf=0.25 threshold; mining alone does not fix the HOG sliding-window bottleneck (scale/feature resolution). Archived for transparency."
+    }
+  ]
+}

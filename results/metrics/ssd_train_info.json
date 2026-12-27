@@ -1,0 +1,67 @@
+{
+  "model": "SSDLite320-MobileNetV3-Large",
+  "framework": "torchvision 0.22.1",
+  "backbone": "SSDLite320 COCO_V1 pretrained (91-class head, fine-tuned on person=1)",
+  "tag": "ssd_ped_v2",
+  "train_images": 440,
+  "val_images": 95,
+  "epochs": 10,
+  "batch": 16,
+  "imgsz": 320,
+  "init": "COCO_V1 pretrained SSDLite320, fine-tuned on person=1",
+  "num_classes": 91,
+  "optimizer": "SGD(lr=0.0015, momentum=0.9, wd=5e-4), cosine schedule",
+  "train_time_sec": 408.3,
+  "best_val_loss": 3.2907,
+  "history": {
+    "epochs": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "train_loss": [
+      4.3508,
+      3.564,
+      3.3601,
+      3.2576,
+      3.1537,
+      3.0888,
+      3.0481,
+      2.9921,
+      3.0067,
+      3.0136
+    ],
+    "val_loss": [
+      3.6509,
+      3.4589,
+      3.4115,
+      3.3444,
+      3.3721,
+      3.2975,
+      3.3053,
+      3.2987,
+      3.2958,
+      3.2907
+    ],
+    "lr": [
+      0.001466,
+      0.001366,
+      0.001211,
+      0.001016,
+      0.0008,
+      0.000584,
+      0.000389,
+      0.000234,
+      0.000134,
+      0.0001
+    ]
+  },
+  "weights": "models/ssd_ped_v2/best.pt"
+}

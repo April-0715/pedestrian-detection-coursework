@@ -1,0 +1,316 @@
+{
+  "generated": "2026-12-25T18:49:05",
+  "models": {
+    "yolov8n": {
+      "baseline": {
+        "test": {
+          "precision": 0.6866,
+          "recall": 0.5738,
+          "f1": 0.6251,
+          "mAP50": 0.6198,
+          "mAP50_95": 0.3611,
+          "epochs": 16,
+          "input_size": "416"
+        },
+        "latency_median_ms": 11.03,
+        "latency_p95_ms": 45.19,
+        "device": "cuda",
+        "external": {
+          "f1": 0.6037,
+          "precision": 0.6995,
+          "recall": 0.531,
+          "mAP50": 0.5841,
+          "tp": 8903,
+          "fp": 3824,
+          "fn": 7864
+        },
+        "errors": {
+          "conf_threshold": 0.25,
+          "iou_threshold": 0.5,
+          "tp": 1069,
+          "fp": 488,
+          "fn": 794,
+          "precision": 0.6866,
+          "recall": 0.5738,
+          "recall_by_scale": {
+            "large": 0.9169,
+            "medium": 0.7017,
+            "small": 0.1158
+          },
+          "gt_by_scale": {
+            "large": 445,
+            "medium": 848,
+            "small": 570
+          },
+          "recall_by_occlusion": {
+            "occluded": 0.2029,
+            "visible": 0.732
+          },
+          "gt_by_occlusion": {
+            "occluded": 557,
+            "visible": 1306
+          },
+          "recall_by_dataset": {
+            "MOT17": 0.3288,
+            "Penn-Fudan": 1.0,
+            "WiderPerson": 0.6056
+          },
+          "gt_by_dataset": {
+            "MOT17": 295,
+            "Penn-Fudan": 57,
+            "WiderPerson": 1511
+          },
+          "fp_breakdown": {
+            "background": 42,
+            "localization": 232,
+            "duplicate": 214
+          },
+          "fp_breakdown_ratio": {
+            "background": 0.0861,
+            "localization": 0.4754,
+            "duplicate": 0.4385
+          },
+          "fp_per_image": 5.19
+        }
+      },
+      "lab": {
+        "test": {
+          "precision": 0.6955,
+          "recall": 0.6253,
+          "f1": 0.6586,
+          "mAP50": 0.6831,
+          "mAP50_95": 0.4094,
+          "epochs": 20,
+          "input_size": "640"
+        },
+        "latency_median_ms": 12.19,
+        "latency_p95_ms": 45.74,
+        "device": "cuda",
+        "external": {
+          "f1": 0.6496,
+          "precision": 0.7061,
+          "recall": 0.6014,
+          "mAP50": 0.6489,
+          "tp": 10083,
+          "fp": 4196,
+          "fn": 6684
+        },
+        "errors": {
+          "conf_threshold": 0.25,
+          "iou_threshold": 0.5,
+          "tp": 1165,
+          "fp": 510,
+          "fn": 698,
+          "precision": 0.6955,
+          "recall": 0.6253,
+          "recall_by_scale": {
+            "large": 0.9101,
+            "medium": 0.7288,
+            "small": 0.2491
+          },
+          "gt_by_scale": {
+            "large": 445,
+            "medium": 848,
+            "small": 570
+          },
+          "recall_by_occlusion": {
+            "occluded": 0.2837,
+            "visible": 0.7711
+          },
+          "gt_by_occlusion": {
+            "occluded": 557,
+            "visible": 1306
+          },
+          "recall_by_dataset": {
+            "MOT17": 0.5153,
+            "Penn-Fudan": 1.0,
+            "WiderPerson": 0.6327
+          },
+          "gt_by_dataset": {
+            "MOT17": 295,
+            "Penn-Fudan": 57,
+            "WiderPerson": 1511
+          },
+          "fp_breakdown": {
+            "background": 80,
+            "localization": 274,
+            "duplicate": 156
+          },
+          "fp_breakdown_ratio": {
+            "background": 0.1569,
+            "localization": 0.5373,
+            "duplicate": 0.3059
+          },
+          "fp_per_image": 5.43
+        }
+      },
+      "test_delta_ci": [
+        0.0101,
+        0.0532
+      ],
+      "external_delta_ci": [
+        0.0386,
+        0.0531
+      ]
+    },
+    "ssdlite": {
+      "baseline": {
+        "test": {
+          "precision": 0.6218,
+          "recall": 0.3521,
+          "f1": 0.4496,
+          "mAP50": 0.3843,
+          "mAP50_95": 0.162,
+          "epochs": 10,
+          "input_size": "320"
+        },
+        "latency_median_ms": 26.7,
+        "latency_p95_ms": 43.4,
+        "device": "cuda",
+        "external": {
+          "f1": 0.4164,
+          "precision": 0.6068,
+          "recall": 0.3169,
+          "mAP50": 0.349,
+          "tp": 5314,
+          "fp": 3443,
+          "fn": 11453
+        },
+        "errors": {
+          "conf_threshold": 0.25,
+          "iou_threshold": 0.5,
+          "tp": 656,
+          "fp": 399,
+          "fn": 1207,
+          "precision": 0.6218,
+          "recall": 0.3521,
+          "recall_by_scale": {
+            "large": 0.8449,
+            "medium": 0.3113,
+            "small": 0.0281
+          },
+          "gt_by_scale": {
+            "large": 445,
+            "medium": 848,
+            "small": 570
+          },
+          "recall_by_occlusion": {
+            "occluded": 0.1041,
+            "visible": 0.4579
+          },
+          "gt_by_occlusion": {
+            "occluded": 557,
+            "visible": 1306
+          },
+          "recall_by_dataset": {
+            "MOT17": 0.1797,
+            "Penn-Fudan": 0.9825,
+            "WiderPerson": 0.362
+          },
+          "gt_by_dataset": {
+            "MOT17": 295,
+            "Penn-Fudan": 57,
+            "WiderPerson": 1511
+          },
+          "fp_breakdown": {
+            "background": 69,
+            "localization": 262,
+            "duplicate": 68
+          },
+          "fp_breakdown_ratio": {
+            "background": 0.1729,
+            "localization": 0.6566,
+            "duplicate": 0.1704
+          },
+          "fp_per_image": 4.24
+        }
+      },
+      "lab": {
+        "test": {
+          "precision": 0.5676,
+          "recall": 0.3967,
+          "f1": 0.467,
+          "mAP50": 0.4096,
+          "mAP50_95": 0.1794,
+          "epochs": 15,
+          "input_size": "320"
+        },
+        "latency_median_ms": 22.98,
+        "latency_p95_ms": 37.67,
+        "device": "cuda",
+        "external": {
+          "f1": 0.4328,
+          "precision": 0.5584,
+          "recall": 0.3533,
+          "mAP50": 0.3648,
+          "tp": 5924,
+          "fp": 4685,
+          "fn": 10843
+        },
+        "errors": {
+          "conf_threshold": 0.25,
+          "iou_threshold": 0.5,
+          "tp": 739,
+          "fp": 563,
+          "fn": 1124,
+          "precision": 0.5676,
+          "recall": 0.3967,
+          "recall_by_scale": {
+            "large": 0.8584,
+            "medium": 0.3915,
+            "small": 0.0439
+          },
+          "gt_by_scale": {
+            "large": 445,
+            "medium": 848,
+            "small": 570
+          },
+          "recall_by_occlusion": {
+            "occluded": 0.1275,
+            "visible": 0.5115
+          },
+          "gt_by_occlusion": {
+            "occluded": 557,
+            "visible": 1306
+          },
+          "recall_by_dataset": {
+            "MOT17": 0.2441,
+            "Penn-Fudan": 0.9825,
+            "WiderPerson": 0.4044
+          },
+          "gt_by_dataset": {
+            "MOT17": 295,
+            "Penn-Fudan": 57,
+            "WiderPerson": 1511
+          },
+          "fp_breakdown": {
+            "background": 87,
+            "localization": 391,
+            "duplicate": 85
+          },
+          "fp_breakdown_ratio": {
+            "background": 0.1545,
+            "localization": 0.6945,
+            "duplicate": 0.151
+          },
+          "fp_per_image": 5.99
+        }
+      },
+      "test_delta_ci": [
+        0.0033,
+        0.032
+      ],
+      "external_delta_ci": [
+        0.0111,
+        0.0219
+      ]
+    }
+  },
+  "test": 94,
+  "external": 600,
+  "external_gt": 16767,
+  "conf": 0.25,
+  "iou": 0.5,
+  "bootstrap": 2000,
+  "seed": 42
+}

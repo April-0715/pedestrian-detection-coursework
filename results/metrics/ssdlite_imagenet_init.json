@@ -1,0 +1,106 @@
+{
+  "key": "ssdlite",
+  "name": "SSDLite320-MobileNetV3",
+  "family": "One-stage anchor-based CNN (torchvision)",
+  "backbone": "MobileNetV3-Large + SSDLite heads",
+  "params_M": 3.71,
+  "model_size_MB": 15.14,
+  "input_size": "320",
+  "epochs": 6,
+  "train_images": 400,
+  "train_time_sec": 216.7,
+  "inference_ms": 35.34,
+  "inference_ms_median": 32.11,
+  "inference_ms_p95": 51.21,
+  "fps": 28.3,
+  "precision": 0.0732,
+  "recall": 0.3655,
+  "f1": 0.122,
+  "mAP50": 0.169,
+  "mAP50_95": 0.0438,
+  "mAP_by_iou": {
+    "0.50": 0.169,
+    "0.55": 0.1194,
+    "0.60": 0.0781,
+    "0.65": 0.0409,
+    "0.70": 0.0198,
+    "0.75": 0.0083,
+    "0.80": 0.0019,
+    "0.85": 0.0004,
+    "0.90": 0.0001,
+    "0.95": 0.0
+  },
+  "per_dataset": {
+    "MOT17": {
+      "precision": 0.0656,
+      "recall": 0.2,
+      "f1": 0.0987,
+      "mAP50": 0.1174,
+      "images": 9,
+      "n_gt": 295
+    },
+    "Penn-Fudan": {
+      "precision": 0.0231,
+      "recall": 1.0,
+      "f1": 0.0452,
+      "mAP50": 0.691,
+      "images": 25,
+      "n_gt": 57
+    },
+    "WiderPerson": {
+      "precision": 0.0952,
+      "recall": 0.3739,
+      "f1": 0.1518,
+      "mAP50": 0.1713,
+      "images": 60,
+      "n_gt": 1511
+    }
+  },
+  "counts": {
+    "tp": 681,
+    "fp": 8616,
+    "fn": 1182,
+    "n_gt": 1863
+  },
+  "eval_protocol": {
+    "test_images": 94,
+    "iou_threshold": 0.5,
+    "conf_threshold": 0.25,
+    "max_dets": 100,
+    "input_size": 320,
+    "device": "cpu",
+    "timing_note": "single-image end-to-end forward on CPU; warmup=2"
+  },
+  "weights": "models/ssd_ped/best.pt",
+  "pretrained_fallback": false,
+  "curves": {
+    "epochs": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "train_loss": [
+      8.4651,
+      6.8894,
+      6.3375,
+      5.8716,
+      5.6128,
+      5.4774
+    ],
+    "val_loss": [
+      7.1386,
+      6.4241,
+      5.9653,
+      5.7365,
+      5.5526,
+      5.469
+    ]
+  },
+  "extra": {
+    "backbone_note": "MobileNetV3-Large ImageNet pretrained backbone",
+    "predict_loop_sec": 2.9
+  }
+}
