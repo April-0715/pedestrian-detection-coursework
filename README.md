@@ -42,7 +42,7 @@ YOLO 微调实验版的小目标召回率由 11.58% 提升至 24.91%，遮挡召
 
 ## 运行与复现
 
-本仓库不携带原始数据集、逐图标注/预测、模型权重或本机虚拟环境。评测 JSON/CSV 和训练曲线是历史实验产物；重新训练会写入 results，建议在独立工作副本运行。
+本仓库随附一份 YOLOv8n 实验权重，不含原始数据集、逐图标注/预测、其他权重或本机虚拟环境。评测 JSON/CSV 和训练曲线是历史实验产物；重新训练会写入 results，建议在独立工作副本运行。
 
 历史实验使用 Windows、Python 3.13、PyTorch 2.7.1 / torchvision 0.22.1；CUDA 需选与你的 GPU 兼容的 PyTorch 版本。精确历史依赖见 requirements.txt 和 requirements.lock.txt。创建独立环境并安装兼容的 PyTorch 后：
 
@@ -53,6 +53,21 @@ python -m src.preprocessing.prepare_datasets
 python -m src.preprocessing.prepare_external_eval
 python -m src.preprocessing.analyze_flow
 ```
+
+### 使用随附的 YOLOv8n 权重
+
+[实验版 best.pt](models/lab_yolo640/weights/best.pt) 对应 640 输入、20 轮、batch 6、seed 42。保留全部模型张量，将训练机的绝对路径改为项目相对路径。检查点标注 [Ultralytics AGPL-3.0](https://ultralytics.com/license)。仅加载可信来源的检查点。
+
+完成环境配置后，可在仓库根目录执行以下 PowerShell 命令。单图推理只需自备一张图片。复测 94 张图另需完成上方的数据准备，CPU 可将 cuda 换成 cpu。
+
+```powershell
+$pt = "models/lab_yolo640/weights/best.pt"
+if ((Get-FileHash $pt -Algorithm SHA256).Hash -ne "4a5650a726e76d543aad3f62048d88692f0a2924d5ab3792ca715d1f9ab34c91") { throw "权重校验失败" }
+yolo predict model=$pt source="example.jpg" imgsz=640 conf=0.25 device=cpu
+python -m src.algorithms.yolo.eval_yolo --weights $pt --imgsz 640 --device cuda --train-info lab_yolo640_train.json --out-name lab_yolo640_recheck
+```
+
+将 example.jpg 替换为本机图片路径。历史 CUDA 参考值为 F1 0.6586、mAP@0.5 0.6831。实验室实时检测选择「实验模型」和 YOLOv8n。完整三模型对照仍需其他模型和预测文件。以下重新训练步骤可能覆盖随附权重，请另用工作副本。
 
 ### 微调 YOLOv8n
 
@@ -103,5 +118,5 @@ python -m unittest discover -s tests -v
 - MOT17 同一序列的帧按样本分层划分，时序相关性可能高估泛化；后续宜按序列分组或使用独立场景测试。
 - 外部 600 张来自 WiderPerson 同一来源，不能代表跨摄像机、跨域泛化；没有真实车载验证。
 - 计数与跟踪只是课堂演示，尚未进行独立人工真值评估。SSD 的精确率有所下降。
-- 数据来源与适用条件见 [数据集卡](docs/dataset_card.md)。Ultralytics、PyTorch、OpenCV、Apache ECharts 等上游组件适用各自许可；未经许可核实不重新分发原始数据及训练权重。
+- 数据来源与适用条件见 [数据集卡](docs/dataset_card.md)。Ultralytics、PyTorch、OpenCV、Apache ECharts 等上游组件适用各自许可；请在再分发前核实上游许可与数据集使用条件。
 - 课程作业整理自既有实验，使用 AI 辅助实现、调试与文档整理；未声称新训练或商业部署认证。
