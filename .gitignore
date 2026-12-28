@@ -21,3 +21,17 @@ __pycache__/
 *.docx
 *.pdf
 /src/system/static/vendor/echarts.min.js
+
+/release-assets/
+/results/figures/fig_augmentation_samples.png
+/results/figures/fig_density_distribution.png
+/results/figures/fig_model_iteration.png
+/results/figures/fig_model_radar.png
+/results/figures/fig_pedestrian_flow.png
+/results/figures/fig_pedestrian_types.png
+/results/figures/fig_pedestrians_per_image.png
+/results/figures/fig_per_dataset_metrics.png
+/results/figures/fig_predictions.png
+/results/figures/fig_sample_annotations.png
+/results/figures/fig_scale_distribution.png
+/results/行人检测离线实验.html

@@ -6,6 +6,59 @@
 
 ![三模型评测](results/figures/fig_model_comparison.png)
 
+## 免训练启动实验室
+
+[下载 lab-v4.0.1 发布包](https://github.com/April-0715/pedestrian-detection-coursework/releases/tag/lab-v4.0.1) · [文件校验清单](scripts/lab-assets.json)
+
+在 Windows 64 位电脑上安装 Python 3.12（也支持 3.13）或 uv。第一次部署需要联网安装依赖，默认使用 CPU，无须显卡。私有仓库需要先获得访问权限。请使用新的项目目录，避免与已有训练结果混用。
+
+**已安装 GitHub CLI** 的同学，首次使用先执行 `gh auth login`。在 PowerShell 运行以下命令，也可以克隆后双击 **一键部署实验室.cmd**。
+
+```powershell
+gh repo clone April-0715/pedestrian-detection-coursework
+cd pedestrian-detection-coursework
+.\一键部署实验室.cmd
+```
+
+**没有 GitHub CLI** 时，登录 GitHub，在发布页下载 Source code (zip) 并解压。在含 README 的根目录新建 `release-assets` 文件夹，把下面两个 ZIP 原样放进去，再双击 **一键部署实验室.cmd**。无需自己解压资源包。
+
+| 下载文件 | 内容 |
+|---|---|
+| [pedestrian-weights.zip](https://github.com/April-0715/pedestrian-detection-coursework/releases/download/lab-v4.0.1/pedestrian-weights.zip) | 7 份训练好的模型权重，约 50 MB |
+| [pedestrian-lab.zip](https://github.com/April-0715/pedestrian-detection-coursework/releases/download/lab-v4.0.1/pedestrian-lab.zip) | 94 张测试图片、测试划分、全量 13,467 条标注、10 份逐图预测、统计与图表、ECharts 5.6.0、示例图片及视频，约 31 MB |
+| [replay.html](https://github.com/April-0715/pedestrian-detection-coursework/releases/download/lab-v4.0.1/replay.html) | 可选。单独下载后用 Edge 打开，无需 Python，可离线查看同图对比和阈值实验。上传推理、实时视频和经典大屏需要完整部署 |
+
+脚本对压缩包和每个文件校验 SHA-256，在项目内创建独立的 `.venv` 并安装依赖，随后执行真实推理验收。通过后浏览器自动打开，默认地址为 http://127.0.0.1:5000/ ，端口被占用时以控制台打印的地址为准。按 Ctrl+C 停止。**以后双击「启动实验室.cmd」即可**，无需重新部署。
+
+### 怎样确认复现成功
+
+1. 同图对比页应显示 94 张样本。保持原始版、置信度 0.55、匹配 IoU 0.50，第一张样本中 YOLO 命中 5 人，SSD 漏检 1 人，HOG 误检 12 次。
+2. 切换实验版，在全部测试集上调整阈值、保存记录、导出 CSV。上传本地图片可调用三个模型实时推理。无标注的上传图不计算 F1。
+3. 实时检测选择示例视频，开启跟踪和计数线。评测分析页提供训练曲线、种子与分辨率对照。访问 `/classic` 查看统计大屏。
+
+### 模型清单
+
+| 模型 | 训练或配置 | 历史测试 F1 | 安装路径 |
+|---|---|---:|---|
+| YOLOv8n 原始版 | 416，16 轮 | 0.6251 | `models/yolo_ped/weights/best.pt` |
+| YOLOv8n 实验版 | 640，20 轮，种子 42 | 0.6586 | `models/lab_yolo640/weights/best.pt` |
+| YOLOv8n 对照 | 640，种子 123 | 0.6704 | `models/lab_yolo640_seed123/weights/best.pt` |
+| YOLOv8n 对照 | 640，种子 2026 | 0.6690 | `models/lab_yolo640_seed2026/weights/best.pt` |
+| SSDLite 原始版 | 320，10 轮 | 0.4496 | `models/ssd_ped/best.pt` |
+| SSDLite 实验版 | 320，15 轮 | 0.4670 | `models/lab_ssd15/best.pt` |
+| HOG+SVM | 两版共用 | 0.1351 | `models/hog_svm/hog_svm.pkl` |
+
+源码树保留种子 42 的单份权重。Release 提供全部七份。界面切换原始版与实验版，另外两个种子用于对照分析，可单独指定权重推理。预测回放来自存档，实时推理受设备和依赖版本影响。外部 600 张验证集只提供汇总结果。训练集、验证集图像和外部评测原图不随包分发，运行实验室无需下载这些原图。数据来源与使用范围见[数据集卡](docs/dataset_card.md)，课程资源仅供获授权的教学和研究使用。
+
+### 部署选项和故障排查
+
+- 只安装并验收可运行 `.\一键部署实验室.cmd --no-open`。需要兼容 CUDA 12.6 的环境时可追加 `--device cu126`。默认 CPU 最方便。
+- 使用已安装依赖的独立环境可执行 `python scripts/deploy_lab.py --current-env --no-open`。已有压缩包还可用 `--assets 目录` 指定存放位置。
+- 下载返回 404 或 403 时，检查 `gh auth status` 和仓库权限。也可改用上面的浏览器下载方式。不要将令牌写入项目文件。
+- 校验失败时换用全新目录，重新下载对应版本。脚本会跳过相同文件，遇到同名但内容不同的本地文件会停止。仅加载可信检查点。
+- 依赖安装失败时检查 64 位 Python 版本及 PyPI 和 download.pytorch.org 的网络连接。安装成功后可单独执行 `.\.venv\Scripts\python.exe scripts/verify_lab.py`，检查七份权重、两版回放、上传推理和视频解码。
+
+
 ## 实验内容
 
 - **数据工程**：Penn-Fudan、MOT17-02、WiderPerson 三个数据源统一为 YOLO 单类别标注，629 张图像、13,467 个框；按数据集分层划分 440 / 95 / 94 张。
@@ -40,9 +93,9 @@ YOLO 微调实验版的小目标召回率由 11.58% 提升至 24.91%，遮挡召
 
 原始记录：[基础模型指标](results/metrics/comparison.csv)、[交叉对照与种子](results/metrics/lab_controls.json)、[详细实验验证](docs/实验室验证记录.md)。
 
-## 运行与复现
+## 可选：从原始数据重新训练
 
-本仓库随附一份 YOLOv8n 实验权重，不含原始数据集、逐图标注/预测、其他权重或本机虚拟环境。评测 JSON/CSV 和训练曲线是历史实验产物；重新训练会写入 results，建议在独立工作副本运行。
+以下步骤仅供重新训练或重建数据使用。请另建工作副本，避免覆盖演示数据。
 
 历史实验使用 Windows、Python 3.13、PyTorch 2.7.1 / torchvision 0.22.1；CUDA 需选与你的 GPU 兼容的 PyTorch 版本。精确历史依赖见 requirements.txt 和 requirements.lock.txt。创建独立环境并安装兼容的 PyTorch 后：
 
@@ -58,7 +111,7 @@ python -m src.preprocessing.analyze_flow
 
 [实验版 best.pt](models/lab_yolo640/weights/best.pt) 对应 640 输入、20 轮、batch 6、seed 42。保留全部模型张量，将训练机的绝对路径改为项目相对路径。检查点标注 [Ultralytics AGPL-3.0](https://ultralytics.com/license)。仅加载可信来源的检查点。
 
-完成环境配置后，可在仓库根目录执行以下 PowerShell 命令。单图推理只需自备一张图片。复测 94 张图另需完成上方的数据准备，CPU 可将 cuda 换成 cpu。
+完成环境配置后，可在仓库根目录执行以下 PowerShell 命令。单图推理只需自备一张图片。已部署实验包的同学可以直接复测 94 张图，CPU 可将 cuda 换成 cpu。
 
 ```powershell
 $pt = "models/lab_yolo640/weights/best.pt"
@@ -67,7 +120,7 @@ yolo predict model=$pt source="example.jpg" imgsz=640 conf=0.25 device=cpu
 python -m src.algorithms.yolo.eval_yolo --weights $pt --imgsz 640 --device cuda --train-info lab_yolo640_train.json --out-name lab_yolo640_recheck
 ```
 
-将 example.jpg 替换为本机图片路径。历史 CUDA 参考值为 F1 0.6586、mAP@0.5 0.6831。实验室实时检测选择「实验模型」和 YOLOv8n。完整三模型对照仍需其他模型和预测文件。以下重新训练步骤可能覆盖随附权重，请另用工作副本。
+将 example.jpg 替换为本机图片路径。历史 CUDA 参考值为 F1 0.6586、mAP@0.5 0.6831。实验室实时检测选择「实验模型」和 YOLOv8n。完整部署已包含三模型对照需要的文件。以下重新训练步骤可能覆盖随附权重，请另用工作副本。
 
 ### 微调 YOLOv8n
 
@@ -99,7 +152,7 @@ python scripts/run_dashboard.py --check
 python -m unittest discover -s tests -v
 ```
 
-本机页面： http://127.0.0.1:5000/ 。ECharts 5.6.0 由脚本单独获取并做 SHA256 校验。数据依赖型测试在缺少夹具时跳过。完整同图对照及实时推理需要先复现数据、模型和预测；缺少资源时只能浏览部分页面与历史汇总。默认只监听本机。
+本机页面： http://127.0.0.1:5000/ 。部署包已含 ECharts 5.6.0，单独获取时由脚本校验。数据依赖型测试在缺少夹具时跳过。如未安装资源包，部分页面仅能浏览历史汇总。默认只监听本机。
 
 ## 源码结构
 
